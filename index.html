@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetVelo - Professional Speed Test</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body data-theme="light">
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header-section glass">
+            <div class="header-content">
+                <div class="header-spacer" aria-hidden="true"></div>
+                <div class="header-info">
+                    <h1 class="app-title">NetVelo</h1>
+                    <p class="app-subtitle">Professional Internet Speed Test</p>
+                </div>
+                <div class="header-controls">
+                    <button class="control-btn theme-toggle glass" id="themeToggle" title="Toggle theme">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                    <button class="control-btn settings-toggle glass" id="settingsToggle" title="Settings">
+                        <span class="settings-icon">⚙️</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Testing Area -->
+        <main class="main-section">
+            <!-- Speedometer Section -->
+            <section class="speedometer-section glass">
+                <!-- Download Speedometer -->
+                <div class="speedometer-container">
+                    <div class="speedometer download-speedometer">
+                        <div class="speedometer-glass glass">
+                            <svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true">
+                                <!-- Simple semi-circle gauge hugging the rim -->
+                                <path class="gauge-track" d="M 5 150 A 145 145 0 0 1 295 150"/>
+                                <path id="downloadGaugeFill" class="gauge-fill gauge-download" d="M 5 150 A 145 145 0 0 1 295 150"/>
+                            </svg>
+                            
+                            <div class="speedometer-display">
+                                <div class="speed-value">
+                                    <span class="speed-number" id="downloadSpeedValue">0</span>
+                                    <span class="speed-unit" id="downloadSpeedUnit">Mbps</span>
+                                </div>
+                                <div class="speed-label-text">Download</div>
+                                <div class="speed-quality" id="downloadQuality">Ready</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Test Control -->
+                <div class="test-control-container">
+                    <div class="test-button-wrapper">
+                        <button class="test-button glass" id="testButton">
+                            <div class="button-content">
+                                <span class="button-text">Start Test</span>
+                                <div class="button-glow"></div>
+                            </div>
+                        </button>
+                        <div class="test-progress" id="testProgress">
+                            <div class="progress-ring">
+                                <svg class="progress-svg" viewBox="0 0 120 120">
+                                    <circle class="progress-bg" cx="60" cy="60" r="50"/>
+                                    <circle class="progress-fill" cx="60" cy="60" r="50" id="progressCircle"/>
+                                </svg>
+                                <div class="progress-text" id="progressText">0%</div>
+                            </div>
+                            <div class="test-status" id="testStatus">Preparing parallel server tests...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Speedometer -->
+                <div class="speedometer-container">
+                    <div class="speedometer upload-speedometer">
+                        <div class="speedometer-glass glass">
+                            <svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true">
+                                <!-- Simple semi-circle gauge hugging the rim -->
+                                <path class="gauge-track" d="M 5 150 A 145 145 0 0 1 295 150"/>
+                                <path id="uploadGaugeFill" class="gauge-fill gauge-upload" d="M 5 150 A 145 145 0 0 1 295 150"/>
+                            </svg>
+                            
+                            <div class="speedometer-display">
+                                <div class="speed-value">
+                                    <span class="speed-number" id="uploadSpeedValue">0</span>
+                                    <span class="speed-unit" id="uploadSpeedUnit">Mbps</span>
+                                </div>
+                                <div class="speed-label-text">Upload</div>
+                                <div class="speed-quality" id="uploadQuality">Ready</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Real-time Chart -->
+            <section class="chart-section">
+                <div class="chart-container glass">
+                    <div class="chart-header">
+                        <h3>Multi-Server Speed Analysis</h3>
+                        <div class="chart-legend">
+                            <div class="legend-item download-legend">
+                                <span class="legend-dot"></span>
+                                <span class="legend-text">Avg Download</span>
+                            </div>
+                            <div class="legend-item upload-legend">
+                                <span class="legend-dot"></span>
+                                <span class="legend-text">Avg Upload</span>
+                            </div>
+                            <div class="legend-item ping-legend">
+                                <span class="legend-dot"></span>
+                                <span class="legend-text">Avg Ping</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative; height: 300px;">
+                        <canvas id="speedChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Speed Insights Section removed as requested -->
+
+            <!-- Server Results Section -->
+            <section class="server-results-section glass" id="serverResultsSection">
+                <h3>Server Test Results</h3>
+                <div class="server-grid" id="serverGrid">
+                    <!-- Populated by JavaScript -->
+                </div>
+                <div class="server-summary" id="serverSummary">
+                    <div class="summary-item">
+                        <span class="summary-label">Test Status:</span>
+                        <span class="summary-value" id="testStatusInfo">Ready</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Servers Tested:</span>
+                        <span class="summary-value" id="serversTestedCount">0/4</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Best Server:</span>
+                        <span class="summary-value" id="bestServerInfo">--</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section glass" id="resultsSection">
+                <h3>Average Speed Test Results</h3>
+                <div class="results-grid">
+                    <div class="metric-card glass">
+                        <div class="metric-icon download-icon">⬇</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Avg Download</div>
+                            <div class="metric-value" id="finalDownloadSpeed">-- Mbps</div>
+                            <div class="metric-quality" id="downloadSpeedQuality">--</div>
+                        </div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon upload-icon">⬆</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Avg Upload</div>
+                            <div class="metric-value" id="finalUploadSpeed">-- Mbps</div>
+                            <div class="metric-quality" id="uploadSpeedQuality">--</div>
+                        </div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon ping-icon">📡</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Avg Ping</div>
+                            <div class="metric-value" id="finalPingValue">-- ms</div>
+                            <div class="metric-quality" id="pingQuality">--</div>
+                        </div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon jitter-icon">📊</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Avg Jitter</div>
+                            <div class="metric-value" id="finalJitterValue">-- ms</div>
+                            <div class="metric-quality" id="jitterQuality">--</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Network Analysis -->
+                <div class="network-analysis-section">
+                    <h4>🌐 Network Connection Analysis</h4>
+                    <div class="analysis-grid" id="analysisGrid">
+                        <!-- Analysis populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Download Examples -->
+                <div class="examples-section">
+                    <h4>Content Download Time Examples</h4>
+                    <div class="examples-grid" id="examplesGrid">
+                        <!-- Examples populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Settings Panel -->
+    <aside class="settings-panel" id="settingsPanel">
+            <div class="settings-header">
+                <h3>Settings</h3>
+                <button class="close-settings" id="closeSettings">×</button>
+            </div>
+            
+            <div class="settings-content">
+                <div class="setting-group">
+                                        <label class="setting-label">Speed Units</label>
+                                        <div class="custom-select" data-enhance-select="speedUnits">
+                                            <button type="button" class="custom-select__button" aria-haspopup="listbox" aria-expanded="false">
+                                                <span class="custom-select__label">Mbps (Megabits/sec)</span>
+                                                <span class="custom-select__caret">▾</span>
+                                            </button>
+                                            <div class="custom-select__menu" role="listbox"></div>
+                                        </div>
+                                        <select class="setting-select" id="speedUnits" aria-hidden="true">
+                        <option value="mbps">Mbps (Megabits/sec)</option>
+                        <option value="kbps">Kbps (Kilobits/sec)</option>
+                        <option value="mbs">MB/s (Megabytes/sec)</option>
+                        <option value="kbs">KB/s (Kilobytes/sec)</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                                        <label class="setting-label">Test Server</label>
+                                        <div class="custom-select" data-enhance-select="serverSelect">
+                                            <button type="button" class="custom-select__button" aria-haspopup="listbox" aria-expanded="false">
+                                                <span class="custom-select__label">All servers (parallel)</span>
+                                                <span class="custom-select__caret">▾</span>
+                                            </button>
+                                            <div class="custom-select__menu" role="listbox"></div>
+                                        </div>
+                                        <select class="setting-select" id="serverSelect" aria-hidden="true">
+                        <option value="all">All servers (parallel)</option>
+                        <option value="LibreSpeed India">LibreSpeed India (India)</option>
+                        <option value="LibreSpeed Asia">LibreSpeed Asia (Singapore)</option>
+                        <option value="LibreSpeed Global">LibreSpeed Global (Global)</option>
+                        <option value="NextLayer Speed">NextLayer Speed (Austria)</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <label class="setting-label">Test Duration</label>
+                    <div class="setting-slider">
+                        <input type="range" class="slider" id="testDuration" min="5" max="30" value="15" step="5">
+                        <div class="slider-labels">
+                            <span>5s</span>
+                            <span>10s</span>
+                            <span>15s</span>
+                            <span>20s</span>
+                            <span>25s</span>
+                            <span>30s</span>
+                        </div>
+                        <div class="slider-value" id="durationValue">15s</div>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label class="setting-label">Parallel Connections</label>
+                    <div class="setting-slider">
+                        <input type="range" class="slider" id="connections" min="1" max="8" value="4" step="1">
+                        <div class="slider-labels">
+                            <span>1</span>
+                            <span>2</span>
+                            <span>4</span>
+                            <span>8</span>
+                        </div>
+                        <div class="slider-value" id="connectionsValue">4</div>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <div class="setting-toggle">
+                        <label class="toggle-label">
+                            <input type="checkbox" class="toggle-input" id="autoTest">
+                            <span class="toggle-slider"></span>
+                            Auto-test on load
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <div class="setting-toggle">
+                        <label class="toggle-label">
+                            <input type="checkbox" class="toggle-input" id="advancedMetrics" checked>
+                            <span class="toggle-slider"></span>
+                            Advanced metrics
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <button class="setting-button glass" id="exportResults">
+                        Export Results
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Settings Overlay -->
+        <div class="settings-overlay" id="settingsOverlay"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
